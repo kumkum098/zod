@@ -602,3 +602,26 @@ test("catch resolves the issues array on the async branch too", () => {
 
   return expect(inner.catch("FB2").safeParseAsync("abc")).resolves.toMatchObject({ success: true, data: "FB" });
 });
+
+test("constant catch values are copied on each parse", () => {
+  const object = z.object({ value: z.string() }).catch({ value: "fallback" });
+  object.parse(1).value = "changed";
+  expect(object.parse(1)).toEqual({ value: "fallback" });
+
+  const array = z.array(z.string()).catch([]);
+  array.parse(1).push("changed");
+  expect(array.parse(1)).toEqual([]);
+
+  const date = z.date().catch(new Date(0));
+  date.parse(1).setTime(1);
+  expect(date.parse(1).getTime()).toBe(0);
+});
+
+test("constant catch values are copied on each async parse", async () => {
+  const schema = z
+    .array(z.string())
+    .refine(async () => false)
+    .catch([]);
+  (await schema.parseAsync([])).push("changed");
+  expect(await schema.parseAsync([])).toEqual([]);
+});

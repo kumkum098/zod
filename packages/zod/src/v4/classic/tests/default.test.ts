@@ -376,6 +376,16 @@ test("mutations on defaulted Set do not affect subsequent parses", () => {
   expect(result2.has("item1")).toBe(false);
 });
 
+test("mutations on defaulted and prefaulted Dates do not affect subsequent parses", () => {
+  const defaultSchema = z.date().default(new Date(0));
+  defaultSchema.parse(undefined).setTime(1);
+  expect(defaultSchema.parse(undefined).getTime()).toBe(0);
+
+  const prefaultSchema = z.date().prefault(new Date(0));
+  prefaultSchema.parse(undefined).setTime(1);
+  expect(prefaultSchema.parse(undefined).getTime()).toBe(0);
+});
+
 test("direction-aware defaults", () => {
   const schema = z.string().default("hello");
 
